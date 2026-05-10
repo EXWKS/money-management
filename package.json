@@ -1,0 +1,29 @@
+{
+  "name": "money-management",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@nuxt/ui": "^4.7.1",
+    "@pinia/nuxt": "^0.11.3",
+    "@tanstack/vue-table": "^8.21.3",
+    "@vueuse/core": "^14.3.0",
+    "@vueuse/nuxt": "^14.3.0",
+    "chart.js": "^4.5.1",
+    "dayjs": "^1.11.20",
+    "dexie": "^4.4.2",
+    "nuxt": "^4.4.4",
+    "papaparse": "^5.5.3",
+    "pinia": "^3.0.4",
+    "vue": "^3.5.33",
+    "vue-chartjs": "^5.3.3",
+    "vue-router": "^5.0.6",
+    "zod": "^4.4.3"
+  }
+}
