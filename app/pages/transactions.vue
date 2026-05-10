@@ -1,67 +1,80 @@
 <template>
-  <div class="p-4 space-y-4">
-    <UDashboardToolbar>
-      <template #left>
-        <UButton color="primary" @click="openAddModal">+ 取引追加</UButton>
-        <UButton variant="soft" @click="handleCsvImport">CSV Import</UButton>
-        <UButton variant="soft" @click="handleCsvExport">CSV Export</UButton>
-      </template>
-    </UDashboardToolbar>
+  <div class="page-wrap space-y-5">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <div class="text-sm font-semibold text-teal-700">Transactions</div>
+        <h1 class="mt-1 text-3xl font-semibold tracking-normal text-slate-950">取引管理</h1>
+        <p class="mt-2 text-sm text-slate-500">日々の収入と支出を、一覧性の高い台帳で管理します。</p>
+      </div>
+      <div class="section-panel flex flex-wrap items-center gap-2 rounded-lg p-2">
+        <UButton icon="i-heroicons-plus" color="neutral" @click="openAddModal">取引追加</UButton>
+        <UButton icon="i-heroicons-arrow-up-tray" variant="soft" color="neutral" @click="handleCsvImport">CSV Import</UButton>
+        <UButton icon="i-heroicons-arrow-down-tray" variant="soft" color="neutral" @click="handleCsvExport">CSV Export</UButton>
+      </div>
+    </div>
 
-    <div class="overflow-x-auto">
-      <table class="min-w-full divide-y divide-gray-200">
-        <thead class="bg-gray-50">
+    <div class="section-panel overflow-hidden rounded-lg">
+      <div class="overflow-x-auto">
+      <table class="data-table min-w-full">
+        <thead>
           <tr>
-            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">日付</th>
-            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">種別</th>
-            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">カテゴリ</th>
-            <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">金額</th>
-            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">支払い方法</th>
-            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">固定費</th>
-            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">メモ</th>
-            <th class="px-4 py-2 text-center text-xs font-medium text-gray-500 uppercase">操作</th>
+            <th class="px-4 py-3 text-left">日付</th>
+            <th class="px-4 py-3 text-left">種別</th>
+            <th class="px-4 py-3 text-left">カテゴリ</th>
+            <th class="px-4 py-3 text-right">金額</th>
+            <th class="px-4 py-3 text-left">支払い方法</th>
+            <th class="px-4 py-3 text-center">固定費</th>
+            <th class="px-4 py-3 text-left">メモ</th>
+            <th class="px-4 py-3 text-center">操作</th>
           </tr>
         </thead>
-        <tbody class="bg-white divide-y divide-gray-200">
-          <tr v-for="t in transactionStore.sorted" :key="t.id" class="hover:bg-gray-50">
-            <td class="px-4 py-2">{{ t.date }}</td>
-            <td class="px-4 py-2">
+        <tbody class="divide-y divide-slate-100 bg-white">
+          <tr v-for="t in transactionStore.sorted" :key="t.id">
+            <td class="px-4 py-3 font-mono text-sm text-slate-600">{{ t.date }}</td>
+            <td class="px-4 py-3">
               <UBadge :color="t.type === 'income' ? 'success' : 'error'" variant="soft" size="xs">
                 {{ t.type === 'income' ? '収入' : '支出' }}
               </UBadge>
             </td>
-            <td class="px-4 py-2">
+            <td class="px-4 py-3">
               <div class="flex items-center gap-1">
-                <div class="w-2 h-2 rounded-full" :style="{ backgroundColor: getCategory(t.categoryId)?.color }" />
-                {{ getCategory(t.categoryId)?.name }}
+                <div class="size-2.5 rounded-full" :style="{ backgroundColor: getCategory(t.categoryId)?.color }" />
+                <span class="text-sm font-medium text-slate-700">{{ getCategory(t.categoryId)?.name }}</span>
               </div>
             </td>
-            <td class="px-4 py-2 text-right font-mono" :class="t.type === 'income' ? 'text-green-600' : 'text-red-600'">
-              {{ t.amount.toLocaleString() }}
+            <td class="px-4 py-3 text-right font-mono font-semibold" :class="t.type === 'income' ? 'text-teal-700' : 'text-rose-600'">
+              {{ t.type === 'income' ? '+' : '-' }}{{ t.amount.toLocaleString() }}
             </td>
-            <td class="px-4 py-2">{{ t.paymentMethod || '-' }}</td>
-            <td class="px-4 py-2 text-center">{{ t.fixedCost ? '✓' : '-' }}</td>
-            <td class="px-4 py-2 max-w-xs truncate">{{ t.memo || '-' }}</td>
-            <td class="px-4 py-2 text-center">
+            <td class="px-4 py-3 text-sm text-slate-600">{{ t.paymentMethod || '-' }}</td>
+            <td class="px-4 py-3 text-center">
+              <UIcon v-if="t.fixedCost" name="i-heroicons-check-circle" class="mx-auto size-5 text-teal-600" />
+              <span v-else class="text-slate-300">-</span>
+            </td>
+            <td class="max-w-xs truncate px-4 py-3 text-sm text-slate-500">{{ t.memo || '-' }}</td>
+            <td class="px-4 py-3 text-center">
               <div class="flex items-center justify-center gap-1">
-                <UButton icon="i-heroicons-pencil-square" size="xs" variant="soft" @click="openEditModal(t)" />
+                <UButton icon="i-heroicons-pencil-square" size="xs" color="neutral" variant="soft" @click="openEditModal(t)" />
                 <UButton icon="i-heroicons-trash" size="xs" color="error" variant="soft" @click="handleDelete(t.id)" />
               </div>
             </td>
           </tr>
           <tr v-if="transactionStore.sorted.length === 0">
-            <td colspan="8" class="px-4 py-8 text-center text-gray-400">
+            <td colspan="8" class="px-4 py-14 text-center text-sm text-slate-400">
               取引データがありません。「取引追加」から追加してください。
             </td>
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
 
     <UModal v-model:open="modalOpen">
-      <UCard>
+      <UCard class="section-panel">
         <template #header>
-          <span class="font-semibold">{{ isEditing ? '取引編集' : '取引追加' }}</span>
+          <div class="flex items-center gap-2">
+            <UIcon name="i-heroicons-pencil-square" class="size-5 text-slate-500" />
+            <span class="font-semibold">{{ isEditing ? '取引編集' : '取引追加' }}</span>
+          </div>
         </template>
         <div class="space-y-3">
           <UInput v-model="form.date" type="date" placeholder="日付" />
@@ -87,21 +100,24 @@
         </div>
         <template #footer>
           <div class="flex justify-end gap-2">
-            <UButton variant="soft" @click="modalOpen = false">キャンセル</UButton>
-            <UButton color="primary" @click="handleSave">保存</UButton>
+            <UButton variant="soft" color="neutral" @click="modalOpen = false">キャンセル</UButton>
+            <UButton icon="i-heroicons-check" color="neutral" @click="handleSave">保存</UButton>
           </div>
         </template>
       </UCard>
     </UModal>
 
     <UModal v-model:open="csvModalOpen">
-      <UCard>
+      <UCard class="section-panel">
         <template #header>
-          <span class="font-semibold">CSV プレビュー</span>
+          <div class="flex items-center gap-2">
+            <UIcon name="i-heroicons-table-cells" class="size-5 text-slate-500" />
+            <span class="font-semibold">CSV プレビュー</span>
+          </div>
         </template>
         <div v-if="csvErrors.length > 0" class="mb-3">
-          <div class="text-sm font-medium text-red-600 mb-1">エラーがあります:</div>
-          <ul class="text-xs text-red-500 space-y-0.5">
+          <div class="mb-1 text-sm font-medium text-rose-600">エラーがあります:</div>
+          <ul class="space-y-0.5 text-xs text-rose-500">
             <li v-for="e in csvErrors" :key="`${e.row}-${e.field}`">
               {{ e.row }}行目 {{ e.field }}: {{ e.message }}
             </li>
@@ -123,8 +139,8 @@
         </div>
         <template #footer>
           <div class="flex justify-end gap-2">
-            <UButton variant="soft" @click="csvModalOpen = false">キャンセル</UButton>
-            <UButton color="primary" :disabled="csvErrors.length > 0" @click="handleCsvConfirm">
+            <UButton variant="soft" color="neutral" @click="csvModalOpen = false">キャンセル</UButton>
+            <UButton icon="i-heroicons-arrow-up-tray" color="neutral" :disabled="csvErrors.length > 0" @click="handleCsvConfirm">
               {{ csvPreview.length }} 件インポート
             </UButton>
           </div>

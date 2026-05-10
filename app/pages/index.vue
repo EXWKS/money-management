@@ -1,69 +1,99 @@
 <template>
-  <div class="p-4 space-y-4">
-    <div class="flex items-center gap-2">
-      <USelect
-        v-model="period"
-        :items="periodOptions"
-        value-key="value"
-        class="w-40"
-      />
-      <UInput v-if="period === 'year'" v-model="yearFilter" type="number" placeholder="年" class="w-24" />
-      <template v-if="period === 'month'">
-        <UInput v-model="yearFilter" type="number" placeholder="年" class="w-24" />
-        <UInput v-model="monthFilter" type="number" placeholder="月" class="w-20" />
-      </template>
-      <template v-if="period === 'range'">
-        <UInput v-model="rangeStart" type="date" class="w-40" />
-        <span class="text-gray-500">〜</span>
-        <UInput v-model="rangeEnd" type="date" class="w-40" />
-      </template>
+  <div class="page-wrap space-y-6">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <div class="text-sm font-semibold text-teal-700">Dashboard</div>
+        <h1 class="mt-1 text-3xl font-semibold tracking-normal text-slate-950">資産状況</h1>
+        <p class="mt-2 text-sm text-slate-500">収支、貯金進捗、目標との差分をまとめて確認できます。</p>
+      </div>
+      <div class="section-panel flex flex-wrap items-center gap-2 rounded-lg p-2">
+        <USelect
+          v-model="period"
+          :items="periodOptions"
+          value-key="value"
+          icon="i-heroicons-calendar-days"
+          class="w-40"
+        />
+        <UInput v-if="period === 'year'" v-model="yearFilter" type="number" placeholder="年" class="w-24" />
+        <template v-if="period === 'month'">
+          <UInput v-model="yearFilter" type="number" placeholder="年" class="w-24" />
+          <UInput v-model="monthFilter" type="number" placeholder="月" class="w-20" />
+        </template>
+        <template v-if="period === 'range'">
+          <UInput v-model="rangeStart" type="date" class="w-40" />
+          <span class="px-1 text-slate-400">-</span>
+          <UInput v-model="rangeEnd" type="date" class="w-40" />
+        </template>
+      </div>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <UCard>
-        <div class="text-sm text-gray-500">現在貯金額</div>
-        <div class="text-2xl font-bold" :class="(summary.kpi?.currentSaving ?? 0) >= 0 ? 'text-green-600' : 'text-red-600'">
+      <UCard class="kpi-card">
+        <div class="mb-4 flex items-center justify-between">
+          <div class="metric-label">現在貯金額</div>
+          <UIcon name="i-heroicons-wallet" class="size-5 text-slate-400" />
+        </div>
+        <div class="amount-text text-3xl font-semibold" :class="(summary.kpi?.currentSaving ?? 0) >= 0 ? 'text-teal-700' : 'text-rose-600'">
           {{ numberFormat(summary.kpi?.currentSaving) }} 円
         </div>
       </UCard>
-      <UCard>
-        <div class="text-sm text-gray-500">目標達成率</div>
-        <div class="text-2xl font-bold">{{ (summary.kpi?.progress ?? 0).toFixed(1) }}%</div>
-        <UProgress :value="Math.min(summary.kpi?.progress ?? 0, 100)" class="mt-2" />
+      <UCard class="kpi-card">
+        <div class="mb-4 flex items-center justify-between">
+          <div class="metric-label">目標達成率</div>
+          <UIcon name="i-heroicons-flag" class="size-5 text-slate-400" />
+        </div>
+        <div class="amount-text text-3xl font-semibold">{{ (summary.kpi?.progress ?? 0).toFixed(1) }}%</div>
+        <UProgress :value="Math.min(summary.kpi?.progress ?? 0, 100)" color="primary" class="mt-4" />
       </UCard>
-      <UCard>
-        <div class="text-sm text-gray-500">収入 - 支出</div>
-        <div class="text-2xl font-bold" :class="(summary.netSaving ?? 0) >= 0 ? 'text-green-600' : 'text-red-600'">
+      <UCard class="kpi-card">
+        <div class="mb-4 flex items-center justify-between">
+          <div class="metric-label">収入 - 支出</div>
+          <UIcon name="i-heroicons-scale" class="size-5 text-slate-400" />
+        </div>
+        <div class="amount-text text-3xl font-semibold" :class="(summary.netSaving ?? 0) >= 0 ? 'text-teal-700' : 'text-rose-600'">
           {{ numberFormat(summary.netSaving) }} 円
         </div>
       </UCard>
-      <UCard>
-        <div class="text-sm text-gray-500">オントラック</div>
-        <div class="text-2xl font-bold" :class="summary.kpi?.onTrack ? 'text-green-600' : 'text-red-600'">
-          {{ summary.kpi?.onTrack ? '✓ 順調' : '✗ 要注意' }}
+      <UCard class="kpi-card">
+        <div class="mb-4 flex items-center justify-between">
+          <div class="metric-label">オントラック</div>
+          <UIcon :name="summary.kpi?.onTrack ? 'i-heroicons-check-circle' : 'i-heroicons-exclamation-triangle'" class="size-5 text-slate-400" />
+        </div>
+        <div class="amount-text text-3xl font-semibold" :class="summary.kpi?.onTrack ? 'text-teal-700' : 'text-rose-600'">
+          {{ summary.kpi?.onTrack ? '順調' : '要注意' }}
         </div>
       </UCard>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <UCard>
-        <template #header><span class="font-semibold">カテゴリ別支出</span></template>
+      <UCard class="section-panel">
+        <template #header>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-950">カテゴリ別支出</span>
+            <UIcon name="i-heroicons-chart-pie" class="size-5 text-slate-400" />
+          </div>
+        </template>
         <div class="h-64">
           <Pie :data="categoryChartData" :options="chartOptions" />
         </div>
         <div class="mt-2 space-y-1">
-          <div v-for="(item, i) in safeBreakdown" :key="item?.category?.id ?? i" class="flex items-center justify-between text-sm">
+          <div v-for="(item, i) in safeBreakdown" :key="item?.category?.id ?? i" class="flex items-center justify-between gap-4 rounded-md px-2 py-1.5 text-sm hover:bg-slate-50">
             <div class="flex items-center gap-2">
-              <div class="w-3 h-3 rounded-full" :style="{ backgroundColor: item.category?.color }" />
-              <span>{{ item.category?.name }}</span>
+              <div class="size-2.5 rounded-full" :style="{ backgroundColor: item.category?.color }" />
+              <span class="text-slate-700">{{ item.category?.name }}</span>
             </div>
-            <span>{{ numberFormat(item.amount) }} 円 ({{ (item.percentage ?? 0).toFixed(1) }}%)</span>
+            <span class="font-mono text-slate-900">{{ numberFormat(item.amount) }} 円 ({{ (item.percentage ?? 0).toFixed(1) }}%)</span>
           </div>
         </div>
       </UCard>
 
-      <UCard>
-        <template #header><span class="font-semibold">月別収支推移</span></template>
+      <UCard class="section-panel">
+        <template #header>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-950">月別収支推移</span>
+            <UIcon name="i-heroicons-chart-bar-square" class="size-5 text-slate-400" />
+          </div>
+        </template>
         <div class="h-64">
           <Bar :data="monthlyChartData" :options="chartOptions" />
         </div>
@@ -71,45 +101,55 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <UCard>
-        <template #header><span class="font-semibold">貯金額推移</span></template>
+      <UCard class="section-panel">
+        <template #header>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-950">貯金額推移</span>
+            <UIcon name="i-heroicons-arrow-trending-up" class="size-5 text-slate-400" />
+          </div>
+        </template>
         <div class="h-64">
           <Line :data="savingChartData" :options="chartOptions" />
         </div>
       </UCard>
 
-      <UCard>
-        <template #header><span class="font-semibold">目標詳細</span></template>
+      <UCard class="section-panel">
+        <template #header>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-950">目標詳細</span>
+            <UIcon name="i-heroicons-trophy" class="size-5 text-slate-400" />
+          </div>
+        </template>
         <div class="space-y-3 text-sm">
-          <div class="flex justify-between">
-            <span class="text-gray-500">目標貯金額</span>
+          <div class="flex justify-between border-b border-slate-100 pb-3">
+            <span class="text-slate-500">目標貯金額</span>
             <span class="font-semibold">{{ numberFormat(summary.kpi?.targetSaving) }} 円</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-gray-500">目標期限</span>
+          <div class="flex justify-between border-b border-slate-100 pb-3">
+            <span class="text-slate-500">目標期限</span>
             <span>{{ summary.kpi?.targetDate }}</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-gray-500">残り期間</span>
+          <div class="flex justify-between border-b border-slate-100 pb-3">
+            <span class="text-slate-500">残り期間</span>
             <span>{{ summary.kpi?.remainingMonths ?? 0 }} ヶ月</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-gray-500">目標まで残り</span>
+          <div class="flex justify-between border-b border-slate-100 pb-3">
+            <span class="text-slate-500">目標まで残り</span>
             <span class="font-semibold">{{ numberFormat(summary.kpi?.remaining) }} 円</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-gray-500">月次必要額</span>
-            <span :class="summary.kpi?.onTrack ? 'text-green-600' : 'text-red-600'">
+          <div class="flex justify-between border-b border-slate-100 pb-3">
+            <span class="text-slate-500">月次必要額</span>
+            <span class="font-semibold" :class="summary.kpi?.onTrack ? 'text-teal-700' : 'text-rose-600'">
               {{ numberFormat(summary.kpi?.requiredMonthly) }} 円
             </span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-gray-500">月次予算</span>
+          <div class="flex justify-between border-b border-slate-100 pb-3">
+            <span class="text-slate-500">月次予算</span>
             <span>{{ numberFormat(summary.kpi?.monthlyBudget) }} 円</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-gray-500">予測将来貯金額</span>
-            <span :class="(summary.kpi?.projectedSaving ?? 0) >= (summary.kpi?.targetSaving ?? 0) ? 'text-green-600' : 'text-red-600'">
+            <span class="text-slate-500">予測将来貯金額</span>
+            <span class="font-semibold" :class="(summary.kpi?.projectedSaving ?? 0) >= (summary.kpi?.targetSaving ?? 0) ? 'text-teal-700' : 'text-rose-600'">
               {{ numberFormat(summary.kpi?.projectedSaving) }} 円
             </span>
           </div>

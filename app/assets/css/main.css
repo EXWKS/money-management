@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background: #e5e7eb;
+  min-height: 100%;
+  overflow-y: auto !important;
+}
+
+body {
+  min-height: 100%;
+  min-width: 320px;
+  overflow-y: auto !important;
+  background:
+    linear-gradient(135deg, rgba(15, 23, 42, 0.06), transparent 32%),
+    linear-gradient(315deg, rgba(20, 184, 166, 0.10), transparent 36%),
+    #f4f6f8;
+  color: #0f172a;
+  font-feature-settings: "palt";
+  letter-spacing: 0;
+}
+
+#__nuxt {
+  min-height: 100%;
+  overflow: visible !important;
+}
+
+.app-shell {
+  position: relative !important;
+  inset: auto !important;
+  display: block !important;
+  height: auto !important;
+  min-height: 100vh;
+  overflow: visible !important;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(20, 184, 166, 0.12), transparent 28rem),
+    radial-gradient(circle at 88% 12%, rgba(244, 114, 182, 0.10), transparent 24rem),
+    linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+}
+
+.app-panel,
+.app-main {
+  height: auto !important;
+  overflow: visible !important;
+}
+
+.app-panel {
+  flex: 0 0 auto !important;
+}
+
+.page-wrap {
+  padding: 24px;
+  padding-bottom: 48px;
+}
+
+.section-panel {
+  border: 1px solid rgba(203, 213, 225, 0.82);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 55px rgba(15, 23, 42, 0.07);
+}
+
+.kpi-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(203, 213, 225, 0.82);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.94));
+  box-shadow: 0 14px 38px rgba(15, 23, 42, 0.06);
+}
+
+.kpi-card::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, #14b8a6, #0f172a, #f43f5e);
+  content: "";
+}
+
+.metric-label {
+  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.amount-text {
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.data-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.data-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.data-table tbody tr {
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.data-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+@media (max-width: 640px) {
+  .page-wrap {
+    padding: 16px;
+  }
+
+  .nav-button .truncate {
+    display: none;
+  }
+}
